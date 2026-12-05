@@ -114,6 +114,6 @@ O polimorfismo está presente no fluxo real da aplicação.
 
 O CRUD utiliza mapas de dados e definições genéricas de entidades para reduzir a duplicação de código.
 
-As classes de domínio não são utilizadas diretamente no fluxo de persistência. Entretanto, o polimorfismo é aplicado efetivamente por meio dos Handlers no processamento das requisições HTTP.
+Jogador e Tecnico são utilizados na criação e atualização pelo método preencherEntidade do CrudDAO. As consultas continuam retornando mapas. Além disso, o polimorfismo é aplicado efetivamente por meio dos Handlers no processamento das requisições HTTP.
 
 A refatoração mantém a estrutura do banco de dados e as funcionalidades existentes.

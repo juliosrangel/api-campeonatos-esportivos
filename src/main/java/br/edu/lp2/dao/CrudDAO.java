@@ -1,5 +1,7 @@
 package br.edu.lp2.dao;
 import br.edu.lp2.database.Database;
+import br.edu.lp2.model.Jogador;
+import br.edu.lp2.model.Tecnico;
 import java.sql.*;
 import java.util.*;
 /** Acesso ao banco por JDBC, sem ORM ou framework. */
@@ -37,17 +39,27 @@ public class CrudDAO {
     }
     public Map<String,Object> criar(Definicao d,Map<String,Object> dados) throws SQLException {
         String cols=String.join(",",d.colunas());
-        String params=String.join(",",Collections.nCopies(d.colunas().size(),"?"));
+        List<String> marcadores = new ArrayList<>();
+        for (String coluna : d.colunas()) {
+            marcadores.add("?");
+        }
+        String params = String.join(",", marcadores);
         try(Connection c=Database.conectar();PreparedStatement p=c.prepareStatement("INSERT INTO "+d.tabela()+" ("+cols+") VALUES ("+params+")",Statement.RETURN_GENERATED_KEYS)) {
-            preencher(p,d.colunas(),dados);p.executeUpdate();
+            preencherEntidade(p,d,dados);
+            p.executeUpdate();
             try(ResultSet rs=p.getGeneratedKeys()) { if(rs.next()) return buscar(d,rs.getLong(1)); }
         }
         throw new SQLException("Não foi possível obter o ID criado");
     }
     public Map<String,Object> atualizar(Definicao d,long id,Map<String,Object> dados) throws SQLException {
-        String set=String.join(",",d.colunas().stream().map(x->x+"=?").toList());
+        List<String> atribuicoes = new ArrayList<>();
+        for (String coluna : d.colunas()) {
+            atribuicoes.add(coluna + "=?");
+        }
+        String set = String.join(",", atribuicoes);
         try(Connection c=Database.conectar();PreparedStatement p=c.prepareStatement("UPDATE "+d.tabela()+" SET "+set+" WHERE id=?")) {
-            preencher(p,d.colunas(),dados);p.setLong(d.colunas().size()+1,id);
+            preencherEntidade(p,d,dados);
+            p.setLong(d.colunas().size()+1,id);
             return p.executeUpdate()==0?null:buscar(d,id);
         }
     }
@@ -68,6 +80,32 @@ public class CrudDAO {
             p.setLong(1,a);p.setLong(2,b);return p.executeUpdate()>0;
         }
     }
+    // Jogador e Tecnico usam os métodos de nome herdados de Pessoa.
+    // A ordem dos parâmetros acompanha a definição de cada tabela.
+    private void preencherEntidade(PreparedStatement p, Definicao d,
+                                   Map<String,Object> dados) throws SQLException {
+        if (d.tabela().equals("jogador")) {
+            Jogador jogador = new Jogador();
+            jogador.setNome(dados.get("nome").toString());
+            jogador.setEquipeId(((Number) dados.get("equipe_id")).longValue());
+            Object numero = dados.get("numero");
+            if (numero != null) {
+                jogador.setNumero(Integer.valueOf(numero.toString()));
+            }
+            p.setString(1, jogador.getNome());
+            p.setLong(2, jogador.getEquipeId());
+            p.setObject(3, jogador.getNumero());
+        } else if (d.tabela().equals("tecnico")) {
+            Tecnico tecnico = new Tecnico();
+            tecnico.setNome(dados.get("nome").toString());
+            tecnico.setEquipeId(((Number) dados.get("equipe_id")).longValue());
+            p.setString(1, tecnico.getNome());
+            p.setLong(2, tecnico.getEquipeId());
+        } else {
+            preencher(p, d.colunas(), dados);
+        }
+    }
+
     private void preencher(PreparedStatement p,List<String> colunas,Map<String,Object> dados) throws SQLException {
         for(int i=0;i<colunas.size();i++) p.setObject(i+1,dados.get(colunas.get(i)));
     }

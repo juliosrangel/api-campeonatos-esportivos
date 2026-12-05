@@ -62,7 +62,7 @@ A chamada `handler.handle(exchange, definicao, partes)` executa a implementaçã
 
 Dessa forma, o polimorfismo é utilizado efetivamente no fluxo principal da aplicação, reduzindo a concentração de responsabilidades no Controller.
 
-O CRUD continua utilizando mapas de dados e definições genéricas de entidades para evitar a duplicação das operações de persistência. As classes de domínio não são utilizadas diretamente nesse fluxo.
+O CRUD continua utilizando mapas de dados e definições genéricas de entidades para evitar a duplicação das operações de persistência. Jogador e Tecnico são instanciados no DAO durante criação e atualização, utilizando os métodos herdados de Pessoa. As consultas continuam retornando mapas.
 
 ## Pré-requisitos
 

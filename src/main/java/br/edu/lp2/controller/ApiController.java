@@ -9,7 +9,8 @@ import br.edu.lp2.controller.handler.*;
 
 import java.io.IOException;
 import java.sql.SQLException;
-import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 // Controller responsável pelo direcionamento
@@ -40,13 +41,13 @@ public class ApiController implements HttpHandler {
         try {
 
             // Divide a URL em partes.
-            String[] partes = Arrays.stream(
-                exchange.getRequestURI()
-                    .getPath()
-                    .split("/")
-            )
-            .filter(s -> !s.isEmpty())
-            .toArray(String[]::new);
+            List<String> segmentos = new ArrayList<>();
+            for (String segmento : exchange.getRequestURI().getPath().split("/")) {
+                if (!segmento.isEmpty()) {
+                    segmentos.add(segmento);
+                }
+            }
+            String[] partes = segmentos.toArray(new String[0]);
 
             // Página inicial da API.
             if (partes.length == 0) {
